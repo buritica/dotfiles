@@ -208,3 +208,10 @@
 [credential "https://github.com"]
   helper =
   helper = !gh auth git-credential
+{{- if eq .chezmoi.hostname "crowntail" }}
+
+# gh keeps its token in the login keychain here, which SSH sessions can't
+# read, so GitHub goes over SSH instead of HTTPS.
+[url "git@github.com:"]
+  insteadOf = https://github.com/
+{{- end }}
