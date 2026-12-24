@@ -89,6 +89,22 @@ setup() {
   done
 }
 
+@test "our GitHub HTTPS remotes go over SSH on crowntail only" {
+  local cfg="$BATS_TEST_TMPDIR/gitconfig" repo host path want
+  repo="$(new_repo)"
+  git -C "$repo" remote add origin https://github.com/buritica/dotfiles.git
+  for host in crowntail deltatail severo halfmoon; do
+    render_as "$host" dot_gitconfig.tmpl > "$cfg"
+    for path in buritica/dotfiles.git team-perrito/estanli.git sendasorg/admin.git Homebrew/brew; do
+      want="https://github.com/$path"
+      [ "$host" = crowntail ] && [ "$path" != Homebrew/brew ] && want="git@github.com:$path"
+      git -C "$repo" remote set-url origin "https://github.com/$path"
+      run env GIT_CONFIG_GLOBAL="$cfg" GIT_CONFIG_NOSYSTEM=1 git -C "$repo" remote get-url origin
+      [ "$output" = "$want" ] || { echo "$host $path: $output"; return 1; }
+    done
+  done
+}
+
 @test "git dft shows a difftastic diff of the working tree" {
   command -v difft >/dev/null 2>&1 || skip "difftastic not installed"
   local repo

@@ -208,3 +208,14 @@
 [credential "https://github.com"]
   helper =
   helper = !gh auth git-credential
+{{- if eq .chezmoi.hostname "crowntail" }}
+
+# gh keeps its token in the login keychain here, which SSH sessions can't
+# read, so our own repos go over SSH. Public repos stay on anonymous HTTPS.
+[url "git@github.com:buritica/"]
+  insteadOf = https://github.com/buritica/
+[url "git@github.com:team-perrito/"]
+  insteadOf = https://github.com/team-perrito/
+[url "git@github.com:sendasorg/"]
+  insteadOf = https://github.com/sendasorg/
+{{- end }}
