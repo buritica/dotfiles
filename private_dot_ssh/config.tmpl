@@ -15,12 +15,14 @@ Host halfmoon
 
 {{ end -}}
 {{ if eq .chezmoi.hostname "severo" -}}
-# buritica@severo has no ~/.ssh/id_ed25519 and no 1Password agent, so
-# halfmoon goes through severo's own deploy key, kept on severo only.
+# halfmoon's port 22 belongs to Tailscale SSH, which refuses severo: it can't
+# tell severo's accounts apart. This port checks the 1Password key instead
+# (machines' owner_ssh_port role): buritica must be logged in on severo with
+# 1Password unlocked, and approve there. ControlPath none turns off connection
+# reuse, since root on severo could ride an approved connection's socket.
 Host halfmoon
-  IdentityFile ~/.ssh/id_ed25519_halfmoon_auto
-  IdentityAgent none
-  IdentitiesOnly yes
+  Port 2223
+  ControlPath none
 
 {{ end -}}
 # Fleet aliases on Tailscale MagicDNS names, so they resolve from any network
